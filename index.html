@@ -370,22 +370,29 @@ function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function fmtShort(d){return (d.getMonth()+1)+'/'+d.getDate()}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function isWE(d){const w=d.getDay();return w===0||w===6}
+function validYMD(y,mo,da){
+  mo=+mo;da=+da;y=+y;
+  if(mo<1||mo>12||da<1||da>31)return null;
+  const d=new Date(y,mo-1,da);
+  if(d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da)return null;
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');
+}
 function parseDateInput(str){
   str=(str||'').trim();
   if(!str)return '';
   let m=str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  if(m)return validYMD(+m[1],+m[2],+m[3]);
   m=str.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
   if(m){
     let y=m[3]?+m[3]:today().getFullYear();if(y<100)y+=2000;
     if(!m[3]&&+m[1]<today().getMonth()+1)y++;
-    return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
+    return validYMD(y,+m[1],+m[2]);
   }
   m=str.match(/^(\d{1,2})$/);
   if(m){
     const t=today();let y=t.getFullYear(),mo=t.getMonth();
     if(+m[1]<t.getDate()){mo++;if(mo>11){mo=0;y++}}
-    return y+'-'+String(mo+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');
+    return validYMD(y,mo+1,+m[1]);
   }
   return null;
 }
@@ -692,8 +699,8 @@ $('fAtt').addEventListener('change',async e=>{
   attPending+=files.length;
   for(const f of files){
     if(f.size>ATT_MAX){alert('"'+f.name+'" is over 300KB — please paste a link in the description instead.');attPending--;continue}
-    const data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)});
-    attDraft.push({name:f.name,type:f.type,data});
+    const data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.onabort=()=>res(null);r.readAsDataURL(f)});
+    if(data)attDraft.push({name:f.name,type:f.type,data});
     attPending--;
     drawAttList();
   }
