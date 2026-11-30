@@ -437,7 +437,7 @@ function cellHTML(c,t){
 
 const expandedDays=new Set();
 const colFilters={};
-let sortState=null;
+let sortState=[];
 function colVal(c,t){
   switch(c.id){
     case 'name':return t.name;
@@ -453,11 +453,12 @@ function colVal(c,t){
 }
 function sortTasks(list){
   return list.sort((a,b)=>{
-    if(sortState){
-      const c=colById(sortState.col);
-      if(c){
+    if(sortState.length){
+      for(const sk of sortState){
+        const c=colById(sk.col);
+        if(!c)continue;
         const cmp=colVal(c,a).localeCompare(colVal(c,b),undefined,{numeric:true});
-        if(cmp)return sortState.dir==='asc'?cmp:-cmp;
+        if(cmp)return sk.dir==='asc'?cmp:-cmp;
       }
     }else{
       const da=a.ddl||'9999',db=b.ddl||'9999';
@@ -472,7 +473,7 @@ function render(){
 
   // left header + rows
   const vc=visCols();
-  let lh=`<div class="lrow lhead">${vc.map(c=>`<div class="cell ctr hfilter" data-cid="${c.id}" data-hcol="${c.id}" style="width:${c.w}px">${esc(c.label)}<span class="fmark">${colFilters[c.id]?'⏷':''}</span><span class="car">${sortState&&sortState.col===c.id?(sortState.dir==='asc'?'↑':'↓'):'▾'}</span>${SNAPSHOT?'':`<span class="grip" data-grip="${c.id}"></span>`}</div>`).join('')}<div class="cell info-cell"></div></div>`;
+  let lh=`<div class="lrow lhead">${vc.map(c=>`<div class="cell ctr hfilter" data-cid="${c.id}" data-hcol="${c.id}" style="width:${c.w}px">${esc(c.label)}<span class="fmark">${colFilters[c.id]?'⏷':''}</span><span class="car">${(()=>{const i=sortState.findIndex(x=>x.col===c.id);return i!==-1?(sortState[i].dir==='asc'?'↑':'↓')+(sortState.length>1?i+1:''):'▾'})()}</span>${SNAPSHOT?'':`<span class="grip" data-grip="${c.id}"></span>`}</div>`).join('')}<div class="cell info-cell"></div></div>`;
   for(const t of list){
     lh+=`<div class="lrow task ${t.status}" data-id="${t.id}">${vc.map(c=>cellHTML(c,t)).join('')}<div class="cell info-cell"><button class="info-btn" data-info="${t.id}" title="Details">ⓘ</button></div></div>`;
   }
@@ -618,7 +619,7 @@ $('colpop').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const cid=$('colpop').dataset.open;
   if(b.dataset.act==='asc'||b.dataset.act==='desc'){
-    sortState={col:cid,dir:b.dataset.act};render();closePop();return;
+    sortState=[{col:cid,dir:b.dataset.act},...sortState.filter(x=>x.col!==cid)].slice(0,3);render();closePop();return;
   }
   if(b.dataset.act==='clear'){
     delete colFilters[cid];render();fillPop(cid);
