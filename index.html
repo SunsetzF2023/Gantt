@@ -701,6 +701,7 @@ $('fAtt').addEventListener('change',async e=>{
     if(f.size>ATT_MAX){alert('"'+f.name+'" is over 300KB — please paste a link in the description instead.');attPending--;continue}
     const data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.onabort=()=>res(null);r.readAsDataURL(f)});
     if(data)attDraft.push({name:f.name,type:f.type,data});
+    else alert('Could not read "'+f.name+'" — it was not attached.');
     attPending--;
     drawAttList();
   }
