@@ -367,7 +367,7 @@ function sample(){
 function today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
 function parseISO(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function fmtShort(d){return (d.getMonth()+1)+'/'+d.getDate()}
+function fmtShort(d){return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function isWE(d){const w=d.getDay();return w===0||w===6}
 function validYMD(y,mo,da){
