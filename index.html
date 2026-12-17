@@ -801,10 +801,10 @@ const $=s=>document.getElementById(s);
 const PALETTE=['#0969da','#8250df','#1a7f37','#bf8700','#cf222e','#0e7c86','#d4a017','#57606a'];
 const ST_COLOR={todo:'#57606a',doing:'#0969da',paused:'#bf8700',done:'#1a7f37'};
 
-const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',prog:'Progress',tags:'Tags',start:'Start'};
-const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',prog:'进度',tags:'标签',start:'开始日期'};
-const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,prog:86,tags:130,start:96};
-const defaultCols=()=>['name','tags','content','who','ddl','status','prog','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
+const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',tags:'Tags',start:'Start'};
+const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',tags:'标签',start:'开始日期'};
+const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,tags:130,start:96};
+const defaultCols=()=>['name','tags','content','who','ddl','status','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
 let COLS=defaultCols();
 const colById=id=>COLS.find(c=>c.id===id);
 const L=id=>(colById(id)||{label:EN_LABELS[id]||id}).label;
@@ -1100,7 +1100,7 @@ function render(){
     dayTasks.slice(0,MAXC).forEach(t=>{
       const ov=isOverdue(t),pl=planLabel(t);
       const dateLine=t.start?`${L('start')} → ${L('ddl')}: ${t.start} → ${t.ddl}`:`${L('ddl')}: ${t.ddl}`;
-      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,`${L('prog')}: ${t.status==='done'?100:(t.prog||0)}%`,ov?'Status: OVERDUE':'',pl,t.content||''].filter(Boolean).map(esc).join('&#10;');
+      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,t.content||''].filter(Boolean).map(esc).join('&#10;');
       chips+=`<div class="chip ${t.status} ${ov?'overdue':''}" data-id="${t.id}" title="${tip}"><span class="chip-t">${esc(t.name)}</span>${ov?'<span class="chip-ico ov-ic" title="Overdue">!</span>':''}${pl?`<span class="chip-ico" title="${esc(pl)}">P</span>`:''}</div>`;
     });
     if(dayTasks.length>MAXC)chips+=`<div class="more" data-more="${ds}" tabindex="0" role="button">+${dayTasks.length-MAXC} more</div>`;
