@@ -44,35 +44,35 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 body.dark{
-  --border:rgba(255,255,255,.08);
-  --border-strong:rgba(255,255,255,.16);
-  --ink:#f1f5f9;
-  --muted:#94a3b8;
+  --border:rgba(255,255,255,.10);
+  --border-strong:rgba(255,255,255,.20);
+  --ink:#f8fafc;
+  --muted:#a5b4c8;
   --bg:#090c12;
   --bg-glow:radial-gradient(ellipse 80% 48% at 15% -10%,rgba(59,130,246,.14),transparent),radial-gradient(ellipse 60% 42% at 86% -6%,rgba(139,92,246,.11),transparent);
   --panel:#101520;
-  --panel-2:#151c2a;
-  --header-bg:rgba(16,21,32,.82);
+  --panel-2:#161e2e;
+  --header-bg:rgba(16,21,32,.90);
   --input:#0b0f18;
-  --head:#141b29;
+  --head:#161f30;
   --we:#0d121c;
-  --hover:rgba(255,255,255,.045);
-  --today:rgba(37,99,235,.16);
-  --today-border:rgba(96,165,250,.45);
-  --today-ink:#60a5fa;
+  --hover:rgba(255,255,255,.06);
+  --today:rgba(37,99,235,.18);
+  --today-border:rgba(96,165,250,.50);
+  --today-ink:#93c5fd;
   --accent:#3b82f6;
   --accent-2:#8b5cf6;
-  --accent-soft:rgba(59,130,246,.16);
-  --focus-ring:rgba(96,165,250,.38);
-  --overdue:#f87171;
-  --overdue-bg:rgba(248,113,113,.13);
-  --overdue-border:rgba(248,113,113,.45);
+  --accent-soft:rgba(59,130,246,.20);
+  --focus-ring:rgba(96,165,250,.45);
+  --overdue:#fca5a5;
+  --overdue-bg:rgba(239,68,68,.18);
+  --overdue-border:rgba(248,113,113,.55);
   --ok:#4ade80;
-  --ok-bg:rgba(74,222,128,.13);
-  --st-todo-bg:rgba(148,163,184,.14);--st-todo-fg:#cbd5e1;--st-todo-dot:#94a3b8;
-  --st-doing-bg:rgba(59,130,246,.18);--st-doing-fg:#93c5fd;--st-doing-dot:#60a5fa;
-  --st-paused-bg:rgba(245,158,11,.17);--st-paused-fg:#fcd34d;--st-paused-dot:#fbbf24;
-  --st-done-bg:rgba(34,197,94,.16);--st-done-fg:#86efac;--st-done-dot:#4ade80;
+  --ok-bg:rgba(74,222,128,.16);
+  --st-todo-bg:rgba(148,163,184,.20);--st-todo-fg:#e2e8f0;--st-todo-dot:#cbd5e1;
+  --st-doing-bg:rgba(59,130,246,.24);--st-doing-fg:#bfdbfe;--st-doing-dot:#60a5fa;
+  --st-paused-bg:rgba(245,158,11,.22);--st-paused-fg:#fde68a;--st-paused-dot:#fbbf24;
+  --st-done-bg:rgba(34,197,94,.22);--st-done-fg:#bbf7d0;--st-done-dot:#4ade80;
   --shadow-sm:0 1px 2px rgba(0,0,0,.35);
   --shadow:0 12px 32px rgba(0,0,0,.48);
   --shadow-lg:0 24px 60px rgba(0,0,0,.65);
@@ -102,11 +102,11 @@ header{
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--border);
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;
   position:sticky;top:0;z-index:20;
   box-shadow:var(--shadow-sm);
 }
-.brand{display:flex;align-items:center;gap:8px;margin-right:2px}
+.brand{display:flex;align-items:center;gap:8px;margin-right:2px;flex-shrink:0}
 .brand-ic{
   width:26px;height:26px;border-radius:8px;
   background:linear-gradient(135deg,var(--accent),var(--accent-2));
@@ -114,12 +114,12 @@ header{
   box-shadow:0 2px 10px rgba(59,130,246,.32);flex:none;
 }
 header h1{
-  font-size:15px;font-weight:700;letter-spacing:-.01em;
+  font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3;padding:1px 0;white-space:nowrap;
   background:linear-gradient(135deg,var(--ink) 40%,var(--accent));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 body.dark header h1{
-  background:linear-gradient(135deg,#f8fafc 30%,#93c5fd 85%,#c4b5fd);
+  background:linear-gradient(135deg,#ffffff 25%,#bfdbfe 78%,#ddd6fe);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .snap-banner{
@@ -208,11 +208,16 @@ button.primary:hover{
 #filterBar .fb-count{font-weight:600;color:var(--ink)}
 #filterBar .fb-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #filterBar .fb-chip{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:2px 8px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 8px 2px 9px;border-radius:999px;
   background:var(--accent-soft);color:var(--accent);
-  border:1px solid rgba(59,130,246,.22);font-size:11.5px;font-weight:500;
+  border:1px solid rgba(59,130,246,.28);font-size:11.5px;font-weight:500;
+  cursor:pointer;transition:background .15s var(--ease),border-color .15s var(--ease),transform .12s;
 }
+body.dark #filterBar .fb-chip{color:#bfdbfe;border-color:rgba(96,165,250,.4)}
+#filterBar .fb-chip:hover{background:var(--overdue-bg);color:var(--overdue);border-color:var(--overdue-border)}
+#filterBar .fb-chip .fb-x{font-size:12px;line-height:1;opacity:.8}
+#filterBar .fb-chip:hover .fb-x{opacity:1}
 #btnClearFilters{
   margin-left:auto;padding:3px 10px;border-radius:7px;
   border:1px solid var(--overdue-border);background:var(--overdue-bg);
@@ -233,7 +238,8 @@ button.primary:hover{
   overflow:auto;
   max-height:58vh;
 }
-.left{background:var(--panel);width:max-content;min-width:100%}
+.left{background:var(--panel);width:100%}
+.cell-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .lrow{
   display:flex;border-bottom:1px solid var(--border);
   height:var(--row-h);align-items:stretch;
@@ -246,6 +252,7 @@ button.primary:hover{
   position:sticky;top:0;z-index:5;
   border-bottom:1px solid var(--border-strong);
 }
+body.dark .lhead{color:#cbd5e1}
 .cell{
   flex:none;position:relative;padding:6px 10px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -325,8 +332,16 @@ button.primary:hover{
   display:inline-flex;align-items:center;gap:2px;flex:none;
   padding:1px 5px;border-radius:5px;font-size:10px;font-weight:600;
   background:var(--accent-soft);color:var(--accent);
-  border:1px solid rgba(59,130,246,.26);line-height:1.3;
+  border:1px solid rgba(59,130,246,.28);line-height:1.3;
 }
+body.dark .plan-badge{color:#bfdbfe;border-color:rgba(96,165,250,.4)}
+.att-badge{
+  display:inline-flex;align-items:center;gap:2px;flex:none;
+  padding:1px 5px;border-radius:5px;font-size:10px;font-weight:600;
+  background:var(--panel-2);color:var(--muted);
+  border:1px solid var(--border-strong);line-height:1.3;
+}
+body.dark .att-badge{color:#cbd5e1}
 .over-badge{
   display:inline-flex;align-items:center;flex:none;
   padding:0 5px;border-radius:5px;font-size:10px;font-weight:700;
@@ -400,6 +415,8 @@ button.primary:hover{
   background:rgba(59,130,246,.18);color:var(--accent);line-height:1.4;
 }
 .chip.overdue .chip-ico.ov-ic{background:var(--overdue);color:#fff}
+body.dark .chip-ico{color:#bfdbfe;background:rgba(59,130,246,.28)}
+body.dark .chip.overdue .chip-ico.ov-ic{background:#ef4444;color:#fff}
 .more{
   font-size:11px;color:var(--accent);font-weight:500;
   padding:1px 5px;border-radius:4px;cursor:pointer;width:fit-content;
@@ -442,16 +459,18 @@ button.primary:hover{
 
 /* ---- user & sync badges ---- */
 .userbox{
-  display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
-  padding:2px 4px 2px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);
+  display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);font-weight:500;
+  padding:3px 4px 3px 11px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border-strong);
+  flex-shrink:0;white-space:nowrap;max-width:100%;
 }
 .userbox button{
-  font-size:11.5px;padding:3px 9px;border:1px solid var(--border);
-  border-radius:999px;background:var(--input);color:var(--ink);cursor:pointer;min-height:24px;
+  font-size:11.5px;padding:3px 10px;border:1px solid var(--border-strong);
+  border-radius:999px;background:var(--input);color:var(--ink);cursor:pointer;min-height:24px;font-weight:500;
 }
+.userbox button:hover{background:var(--hover)}
 .sync{
-  font-size:11.5px;font-weight:600;color:var(--muted);
-  padding:3px 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);
+  font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;
+  padding:3px 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border-strong);
 }
 .sync.live{color:var(--ok);background:var(--ok-bg);border-color:rgba(34,197,94,.28)}
 .sync.err{color:var(--overdue);background:var(--overdue-bg);border-color:var(--overdue-border)}
@@ -707,8 +726,6 @@ footer{
   <button type="button" class="lg lg-btn" data-legend="doing" aria-pressed="false"><i style="background:var(--st-doing-dot)"></i>In Progress <span class="lg-cnt" id="cntDoing"></span></button>
   <button type="button" class="lg lg-btn" data-legend="paused" aria-pressed="false"><i style="background:var(--st-paused-dot)"></i>Paused <span class="lg-cnt" id="cntPaused"></span></button>
   <button type="button" class="lg lg-btn" data-legend="done" aria-pressed="false"><i style="background:var(--st-done-dot)"></i>Done <span class="lg-cnt" id="cntDone"></span></button>
-  <span class="fdiv" aria-hidden="true"></span>
-  <span id="assigneeLegend"></span>
 </footer>
 
 <dialog id="dlg">
@@ -947,14 +964,40 @@ function planLabel(t){
   const p=[];if(t.deploy)p.push('Deploy');if(t.backout)p.push('Backout');
   return p.length?p.join(' + ')+' plan':'';
 }
-function cellHTML(c,t){
-  const w=`data-cid="${c.id}" style="width:${c.w}px"`;
+function planShort(t){
+  if(t.deploy&&t.backout)return 'D/B';
+  if(t.deploy)return 'Deploy';
+  if(t.backout)return 'Backout';
+  return '';
+}
+function attSummary(t){
+  const n=(t.attachments||[]).length;
+  if(!n)return '';
+  const names=(t.attachments||[]).slice(0,3).map(a=>a.name).join(', ');
+  return `${n} attachment${n===1?'':'s'}${names?' ('+names+(n>3?', …':'')+')':''}`;
+}
+const ATT_SVG='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+function colGrow(c,vc){
+  if(c.id==='content')return 2;
+  if(c.id==='name')return 1;
+  const hasFlex=vc.some(x=>x.id==='content'||x.id==='name');
+  if(!hasFlex&&vc.length&&vc[vc.length-1].id===c.id)return 1;
+  return 0;
+}
+function colAttr(c,vc){
+  const g=colGrow(c,vc);
+  return g?`data-cid="${c.id}" data-grow="${g}" style="flex:${g} 0 ${c.w}px;min-width:${c.w}px"`
+    :`data-cid="${c.id}" style="width:${c.w}px;min-width:${c.w}px"`;
+}
+function cellHTML(c,t,vc){
+  const w=colAttr(c,vc);
   switch(c.id){
     case 'name':{
-      const pl=planLabel(t);
-      return `<div class="cell k-name" ${w} title="${esc(t.name+(pl?' ('+pl+')':''))}"><span class="k-name-txt">${esc(t.name)}</span>${pl?`<span class="plan-badge" title="${esc(pl)}">Plan</span>`:''}</div>`;
+      const pl=planLabel(t),ps=planShort(t),ac=(t.attachments||[]).length,as=attSummary(t);
+      const extra=[pl,as].filter(Boolean).join(' · ');
+      return `<div class="cell k-name" ${w} title="${esc(t.name+(extra?' ('+extra+')':''))}"><span class="k-name-txt">${esc(t.name)}</span>${ps?`<span class="plan-badge" title="${esc(pl)}">${ps}</span>`:''}${ac?`<span class="att-badge" title="${esc(as)}">${ATT_SVG}${ac}</span>`:''}</div>`;
     }
-    case 'content':{const s=t.content||t.note||'';return `<div class="cell muted" ${w} title="${esc(s)}">${esc(s)}</div>`}
+    case 'content':{const s=t.content||t.note||'';return `<div class="cell muted" ${w} title="${esc(s)}"><span class="cell-txt">${esc(s)}</span></div>`}
     case 'who':return `<div class="cell ctr" ${w}><span class="pill" style="background:${whoColor(t.who)}">${esc(t.who)}</span></div>`;
     case 'ddl':{
       const ov=isOverdue(t);
@@ -971,7 +1014,7 @@ function cellHTML(c,t){
   const v=(t.cv&&t.cv[c.id])??'';
   if(c.type==='dropdown')return `<div class="cell ctr" ${w}><select data-sid="${t.id}" data-cv="${c.id}" ${SNAPSHOT?'disabled':''}><option value=""></option>${(c.options||[]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
   const shown=c.type==='date'&&v?fmtShort(parseISO(v)):v;
-  return `<div class="cell ${c.type==='text'?'':'ctr'}" ${w} title="${esc(v)}">${esc(shown)}</div>`;
+  return `<div class="cell ${c.type==='text'?'':'ctr'}" ${w} title="${esc(v)}">${c.type==='text'?`<span class="cell-txt">${esc(shown)}</span>`:esc(shown)}</div>`;
 }
 
 const expandedDays=new Set();
@@ -1029,22 +1072,22 @@ function renderFilterBar(shown){
   const total=tasks.length;
   const chips=[];
   const who=$('selAssignee').value;
-  if(who)chips.push(`${L('who')}: ${who}`);
-  if($('chkDone').checked&&legendFilter!=='done'&&tasks.some(t=>t.status==='done'))chips.push('Hide done');
+  if(who)chips.push({type:'who',key:'',label:`${L('who')}: ${who}`});
+  if($('chkDone').checked&&legendFilter!=='done'&&tasks.some(t=>t.status==='done'))chips.push({type:'hideDone',key:'',label:'Hide done'});
   if(legendFilter){
     const lbl=legendFilter==='overdue'?'Overdue':(STATUS_NAME[legendFilter]||legendFilter);
-    chips.push('Status: '+lbl);
+    chips.push({type:'legend',key:legendFilter,label:'Status: '+lbl});
   }
   for(const cid of Object.keys(colFilters)){
     const c=colById(cid);
-    if(c)chips.push(`${c.label} (${colFilters[cid].size})`);
+    if(c)chips.push({type:'col',key:cid,label:`${c.label} (${colFilters[cid].size})`});
   }
   const active=chips.length>0||shown<total;
   bar.classList.toggle('show',active);
-  if(!active)return;
+  if(!active){$('fbChips').innerHTML='';return}
   const hidden=Math.max(0,total-shown);
   $('fbCount').textContent=`Showing ${shown} of ${total} task${total===1?'':'s'}`+(hidden?` (${hidden} hidden)`:'');
-  $('fbChips').innerHTML=chips.map(ch=>`<span class="fb-chip">${esc(ch)}</span>`).join('');
+  $('fbChips').innerHTML=chips.map(ch=>`<button type="button" class="fb-chip" data-rm-type="${esc(ch.type)}" data-rm-key="${esc(ch.key)}" title="Click to remove filter: ${esc(ch.label)}" aria-label="Remove filter ${esc(ch.label)}"><span>${esc(ch.label)}</span><span class="fb-x" aria-hidden="true">×</span></button>`).join('');
 }
 
 function updateLegendCounts(){
@@ -1072,16 +1115,17 @@ function render(){
     const si=sortState.findIndex(x=>x.col===c.id);
     const cls=['cell','ctr','hfilter',colFilters[c.id]?'filtered':'',si!==-1?'sorted':''].filter(Boolean).join(' ');
     const car=si!==-1?(sortState[si].dir==='asc'?'↑':'↓')+(sortState.length>1?si+1:''):'▾';
-    return `<div class="${cls}" data-cid="${c.id}" data-hcol="${c.id}" style="width:${c.w}px">${esc(c.label)}<span class="fmark">${colFilters[c.id]?'⏷':''}</span><span class="car">${car}</span>${SNAPSHOT?'':`<span class="grip" data-grip="${c.id}"></span>`}</div>`;
+    return `<div class="${cls}" ${colAttr(c,vc)} data-hcol="${c.id}">${esc(c.label)}<span class="fmark">${colFilters[c.id]?'⏷':''}</span><span class="car">${car}</span>${SNAPSHOT?'':`<span class="grip" data-grip="${c.id}"></span>`}</div>`;
   }).join('')}<div class="cell info-cell"></div></div>`;
   for(const t of list){
-    lh+=`<div class="lrow task ${t.status} ${isOverdue(t)?'row-overdue':''}" data-id="${t.id}">${vc.map(c=>cellHTML(c,t)).join('')}<div class="cell info-cell"><button class="info-btn" data-info="${t.id}" title="Details" aria-label="View details for ${esc(t.name)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div></div>`;
+    lh+=`<div class="lrow task ${t.status} ${isOverdue(t)?'row-overdue':''}" data-id="${t.id}">${vc.map(c=>cellHTML(c,t,vc)).join('')}<div class="cell info-cell"><button class="info-btn" data-info="${t.id}" title="Details" aria-label="View details for ${esc(t.name)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></div></div>`;
   }
   if(!list.length){
     lh+=tasks.length
       ?`<div class="empty">No tasks match the current filters — click "Clear filters" above to show all ${tasks.length} tasks.</div>`
       :`<div class="empty">No tasks — click "+ New Task" to start</div>`;
   }
+  $('left').style.minWidth=vc.reduce((s,c)=>s+c.w,36)+'px';
   $('left').innerHTML=lh;
 
   // calendar
@@ -1100,10 +1144,11 @@ function render(){
     const MAXC=expanded?dayTasks.length:4;
     let chips='';
     dayTasks.slice(0,MAXC).forEach(t=>{
-      const ov=isOverdue(t),pl=planLabel(t);
+      const ov=isOverdue(t),pl=planLabel(t),ps=planShort(t),ac=(t.attachments||[]).length,as=attSummary(t);
       const dateLine=t.start?`${L('start')} → ${L('ddl')}: ${t.start} → ${t.ddl}`:`${L('ddl')}: ${t.ddl}`;
-      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,t.content||''].filter(Boolean).map(esc).join('&#10;');
-      chips+=`<div class="chip ${t.status} ${ov?'overdue':''}" data-id="${t.id}" title="${tip}"><span class="chip-t">${esc(t.name)}</span>${ov?'<span class="chip-ico ov-ic" title="Overdue">!</span>':''}${pl?`<span class="chip-ico" title="${esc(pl)}">P</span>`:''}</div>`;
+      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,as,t.content||''].filter(Boolean).map(esc).join('&#10;');
+      const chipPlan=ps?(ps==='D/B'?'D/B':ps[0]):'';
+      chips+=`<div class="chip ${t.status} ${ov?'overdue':''}" data-id="${t.id}" title="${tip}"><span class="chip-t">${esc(t.name)}</span>${ov?'<span class="chip-ico ov-ic" title="Overdue">!</span>':''}${chipPlan?`<span class="chip-ico" title="${esc(pl)}">${chipPlan}</span>`:''}${ac?`<span class="chip-ico" title="${esc(as)}">${ATT_SVG}${ac}</span>`:''}</div>`;
     });
     if(dayTasks.length>MAXC)chips+=`<div class="more" data-more="${ds}" tabindex="0" role="button">+${dayTasks.length-MAXC} more</div>`;
     else if(expanded&&dayTasks.length>4)chips+=`<div class="more" data-less="${ds}" tabindex="0" role="button">Show less</div>`;
@@ -1120,7 +1165,6 @@ function render(){
   $('whoList').innerHTML=whos.map(w=>`<option value="${esc(w)}">`).join('');
   const allTags=[...new Set(tasks.flatMap(t=>t.tags||[]))];
   $('tagList').innerHTML=allTags.map(g=>`<option value="${esc(g)}">`).join('');
-  $('assigneeLegend').innerHTML=whos.map(w=>`<span class="lg"><i style="background:${whoColor(w)}"></i>${esc(w)}</span>`).join(' ');
   updateLegendCounts();
   renderFilterBar(list.length);
 
@@ -1144,7 +1188,12 @@ function render(){
       e.preventDefault();e.stopPropagation();g.classList.add('on');
       const c=colById(g.dataset.grip),x0=e.clientX,w0=c.w;
       const mv=ev=>{c.w=Math.max(40,w0+ev.clientX-x0);
-        document.querySelectorAll(`[data-cid="${c.id}"]`).forEach(el=>el.style.width=c.w+'px')};
+        document.querySelectorAll(`[data-cid="${c.id}"]`).forEach(el=>{
+          el.style.minWidth=c.w+'px';
+          if(el.dataset.grow)el.style.flexBasis=c.w+'px';
+          else el.style.width=c.w+'px';
+        });
+        $('left').style.minWidth=visCols().reduce((s,x)=>s+x.w,36)+'px';};
       const up=()=>{g.classList.remove('on');saveCols();removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};
       addEventListener('mousemove',mv);addEventListener('mouseup',up);
     }));
@@ -1485,6 +1534,15 @@ document.querySelectorAll('.lg-btn[data-legend]').forEach(btn=>{
     legendFilter=legendFilter===key?null:key;
     render();
   });
+});
+$('fbChips').addEventListener('click',e=>{
+  const b=e.target.closest('button.fb-chip[data-rm-type]');if(!b)return;
+  const tp=b.dataset.rmType,key=b.dataset.rmKey;
+  if(tp==='who')$('selAssignee').value='';
+  else if(tp==='hideDone'){$('chkDone').checked=false;localStorage.setItem('gantt-hide-done','0')}
+  else if(tp==='legend')legendFilter=null;
+  else if(tp==='col'&&key)delete colFilters[key];
+  render();
 });
 $('btnClearFilters').onclick=()=>{
   $('selAssignee').value='';
