@@ -230,7 +230,8 @@ button.primary:hover{
   border:1px solid var(--border);
   border-radius:var(--radius);
   box-shadow:var(--shadow-sm);
-  overflow-x:auto;
+  overflow:auto;
+  max-height:58vh;
 }
 .left{background:var(--panel);width:max-content;min-width:100%}
 .lrow{
@@ -580,6 +581,11 @@ dialog::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(4px)}
 .dd-att img:hover{transform:scale(1.02)}
 .dd-att a{color:var(--accent);font-size:12px;font-weight:500;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-att a:hover{text-decoration:underline}
+#dlgImg{width:auto;max-width:92vw;max-height:90vh;background:var(--panel);padding:0}
+#dlgImg[open]{display:flex;flex-direction:column}
+#dlgImg .img-wrap{flex:1 1 auto;min-height:0;padding:12px;display:flex;overflow:auto;background:var(--bg)}
+#dlgImg img{margin:auto;max-width:86vw;max-height:70vh;object-fit:contain;border-radius:6px;cursor:zoom-in}
+#dlgImg img.actual{max-width:none;max-height:none;cursor:zoom-out}
 
 /* ---- interactive footer legend ---- */
 footer{
@@ -778,6 +784,14 @@ footer{
     </div>
   </div>
 </dialog>
+<dialog id="dlgImg">
+  <div class="dlg-head"><span id="imgTitle">Preview</span></div>
+  <div class="img-wrap"><img id="imgPreview" alt=""></div>
+  <div class="dlg-foot">
+    <button type="button" id="imgZoom" aria-pressed="false">1:1 Actual size</button>
+    <div class="right-btns"><button class="primary" id="imgClose">Close</button></div>
+  </div>
+</dialog>
 <input type="file" id="fileInput" accept=".json" style="display:none">
 <div id="colpop"></div>
 <div id="toastBox" aria-live="polite"></div>
@@ -789,10 +803,10 @@ const $=s=>document.getElementById(s);
 const PALETTE=['#0969da','#8250df','#1a7f37','#bf8700','#cf222e','#0e7c86','#d4a017','#57606a'];
 const ST_COLOR={todo:'#57606a',doing:'#0969da',paused:'#bf8700',done:'#1a7f37'};
 
-const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',prog:'Progress',tags:'Tags',start:'Start'};
-const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',prog:'进度',tags:'标签',start:'开始日期'};
-const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,prog:86,tags:130,start:96};
-const defaultCols=()=>['name','tags','content','who','ddl','status','prog','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
+const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',tags:'Tags',start:'Start'};
+const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',tags:'标签',start:'开始日期'};
+const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,tags:130,start:96};
+const defaultCols=()=>['name','tags','content','who','ddl','status','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
 let COLS=defaultCols();
 const colById=id=>COLS.find(c=>c.id===id);
 const L=id=>(colById(id)||{label:EN_LABELS[id]||id}).label;
@@ -990,9 +1004,13 @@ function sortTasks(list){
           const pb=b.status==='done'?100:(Number(b.prog)||0);
           cmp=pa-pb;
         }else if(!c.builtin&&c.type==='number'){
-          const va=(a.cv&&a.cv[c.id])??'',vb=(b.cv&&b.cv[c.id])??'';
-          const na=va===''?Infinity:+va,nb=vb===''?Infinity:+vb;
-          cmp=(!isNaN(na)&&!isNaN(nb))?na-nb:String(va).localeCompare(String(vb),undefined,{numeric:true});
+          const va=String((a.cv&&a.cv[c.id])??'').trim(),vb=String((b.cv&&b.cv[c.id])??'').trim();
+          const na=va!==''&&Number.isFinite(Number(va))?Number(va):null;
+          const nb=vb!==''&&Number.isFinite(Number(vb))?Number(vb):null;
+          if(na!==null&&nb!==null)cmp=na-nb;
+          else if(na!==null)cmp=-1;
+          else if(nb!==null)cmp=1;
+          else cmp=va.localeCompare(vb,undefined,{numeric:true});
         }else{
           cmp=colVal(c,a).localeCompare(colVal(c,b),undefined,{numeric:true});
         }
@@ -1084,7 +1102,7 @@ function render(){
     dayTasks.slice(0,MAXC).forEach(t=>{
       const ov=isOverdue(t),pl=planLabel(t);
       const dateLine=t.start?`${L('start')} → ${L('ddl')}: ${t.start} → ${t.ddl}`:`${L('ddl')}: ${t.ddl}`;
-      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,`${L('prog')}: ${t.status==='done'?100:(t.prog||0)}%`,ov?'Status: OVERDUE':'',pl,t.content||''].filter(Boolean).map(esc).join('&#10;');
+      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,t.content||''].filter(Boolean).map(esc).join('&#10;');
       chips+=`<div class="chip ${t.status} ${ov?'overdue':''}" data-id="${t.id}" title="${tip}"><span class="chip-t">${esc(t.name)}</span>${ov?'<span class="chip-ico ov-ic" title="Overdue">!</span>':''}${pl?`<span class="chip-ico" title="${esc(pl)}">P</span>`:''}</div>`;
     });
     if(dayTasks.length>MAXC)chips+=`<div class="more" data-more="${ds}" tabindex="0" role="button">+${dayTasks.length-MAXC} more</div>`;
@@ -1254,6 +1272,7 @@ function setFormErr(msg,fields=[]){
   const el=$('formErr');
   el.textContent=msg||'';
   el.classList.toggle('show',!!msg);
+  if(msg)el.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function validateDates(openAdvOnStartErr){
   const rawDdl=$('fDdl').value,rawSd=$('fStartD').value;
@@ -1359,7 +1378,8 @@ $('fAtt').addEventListener('change',async e=>{
   drawAttList();
 });
 $('btnAdd').onclick=()=>openDlg(null);
-$('fCancel').onclick=()=>$('dlg').close();
+$('fCancel').onclick=()=>{$('dlg').close();attDraft=[];$('attList').innerHTML=''};
+$('dlg').addEventListener('close',()=>{attDraft=[];$('attList').innerHTML=''});
 $('fSave').onclick=()=>{
   const dates=validateDates(true);
   if(!dates)return;
@@ -1406,19 +1426,41 @@ function openDetail(id){
   html+=sec(esc(L('content')),txt(t.content||t.note||''));
   html+=sec('Deploy plan',txt(t.deploy||''));
   html+=sec('Backout plan',txt(t.backout||''));
-  const attItems=(t.attachments||[]).filter(a=>typeof a.data==='string'&&a.data.startsWith('data:')).map(a=>{
+  const attItems=(t.attachments||[]).filter(a=>typeof a.data==='string'&&a.data.startsWith('data:')).map((a,i)=>{
     const url=esc(a.data);
-    if((a.type||'').startsWith('image/'))return `<div class="dd-att"><a href="${url}" target="_blank" rel="noopener" title="Open full image"><img src="${url}" alt="${esc(a.name)}"></a><a href="${url}" download="${esc(a.name)}">${esc(a.name)}</a></div>`;
+    if((a.type||'').startsWith('image/'))return `<div class="dd-att"><img src="${url}" alt="${esc(a.name)}" data-open-att="${i}" title="Click to view full size" tabindex="0" role="button"><a href="${url}" download="${esc(a.name)}">${esc(a.name)}</a></div>`;
     return `<div class="dd-att"><a href="${url}" download="${esc(a.name)}">📎 ${esc(a.name)}</a></div>`;
   }).join('');
   html+=sec('Attachments ('+(t.attachments||[]).length+')',attItems?`<div class="dd-atts">${attItems}</div>`:'');
   if(!t.content&&!t.deploy&&!t.backout&&!(t.attachments||[]).length)
     html+=`<div style="color:var(--muted);font-size:12px">No details yet — click Edit and open Advanced to add description, plans or attachments.</div>`;
   $('ddBody').innerHTML=html;
+  const openFullImg=el=>{
+    const a=(t.attachments||[]).filter(x=>typeof x.data==='string'&&x.data.startsWith('data:'))[+el.dataset.openAtt];
+    if(!a)return;
+    $('imgTitle').textContent=a.name||'Image preview';
+    setImgZoom(false);
+    $('imgPreview').src=a.data;
+    $('imgPreview').alt=a.name||'';
+    $('dlgImg').showModal();
+  };
+  $('ddBody').querySelectorAll('img[data-open-att]').forEach(img=>{
+    img.addEventListener('click',()=>openFullImg(img));
+    img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFullImg(img)}});
+  });
   $('ddEdit').onclick=()=>{$('dlgDetail').close();openDlg(id)};
   $('dlgDetail').showModal();
 }
+function setImgZoom(on){
+  $('imgPreview').classList.toggle('actual',!!on);
+  $('imgZoom').setAttribute('aria-pressed',on?'true':'false');
+  $('imgZoom').textContent=on?'Fit to screen':'1:1 Actual size';
+}
 $('ddClose').onclick=()=>$('dlgDetail').close();
+$('imgClose').onclick=()=>$('dlgImg').close();
+$('imgZoom').onclick=()=>setImgZoom(!$('imgPreview').classList.contains('actual'));
+$('imgPreview').onclick=()=>setImgZoom(!$('imgPreview').classList.contains('actual'));
+$('dlgImg').addEventListener('close',()=>{setImgZoom(false);$('imgPreview').removeAttribute('src');$('imgPreview').alt='';$('imgTitle').textContent='Preview'});
 
 // ----- toolbar & menus & legend filter -----
 function closeDataMenu(){
@@ -1460,7 +1502,11 @@ $('btnPrev').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.g
 $('btnNext').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);saveView();render()};
 $('btnToday').onclick=()=>{viewMonth=new Date(today().getFullYear(),today().getMonth(),1);saveView();render()};
 $('selAssignee').onchange=render;
-$('chkDone').onchange=()=>{localStorage.setItem('gantt-hide-done',$('chkDone').checked?'1':'0');render()};
+$('chkDone').onchange=()=>{
+  if($('chkDone').checked&&legendFilter==='done')legendFilter=null;
+  localStorage.setItem('gantt-hide-done',$('chkDone').checked?'1':'0');
+  render();
+};
 $('chkDone').checked=window.__snapHideDone!==undefined?window.__snapHideDone:localStorage.getItem('gantt-hide-done')!=='0';
 
 // dark mode
@@ -1605,7 +1651,8 @@ $('btnExcel').onclick=()=>{
 
 // 导出只读快照: 序列化整个页面 + 注入数据, 重开后自动进入只读模式
 $('btnSnap').onclick=()=>{
-  $('dlg').close();$('dlgDetail').close();closeDataMenu();closePop();
+  $('dlg').close();$('dlgDetail').close();$('dlgImg').close();closeDataMenu();closePop();
+  attDraft=[];$('attList').innerHTML='';$('imgPreview').classList.remove('actual');$('imgPreview').removeAttribute('src');$('imgPreview').alt='';$('imgTitle').textContent='Preview';
   $('ddBody').innerHTML='';$('ddTitle').textContent='';$('toastBox').innerHTML='';
   const data=JSON.stringify({tasks,generated:fmt(today()),cols:COLS,viewMonth:fmt(viewMonth),hideDone:$('chkDone').checked}).replace(/<\//g,'<\\/');
   const inject=`<script type="application/json" id="snapshot-data">`+data+`<`+`/script>`;
