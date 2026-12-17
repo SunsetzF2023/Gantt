@@ -581,6 +581,9 @@ dialog::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(4px)}
 .dd-att img:hover{transform:scale(1.02)}
 .dd-att a{color:var(--accent);font-size:12px;font-weight:500;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-att a:hover{text-decoration:underline}
+#dlgImg{width:auto;max-width:92vw;max-height:90vh;background:var(--panel);padding:0}
+#dlgImg .img-wrap{padding:12px;display:flex;align-items:center;justify-content:center;max-height:76vh;overflow:auto;background:var(--bg)}
+#dlgImg img{max-width:86vw;max-height:72vh;object-fit:contain;border-radius:6px}
 
 /* ---- interactive footer legend ---- */
 footer{
@@ -777,6 +780,14 @@ footer{
       <button id="ddEdit" class="edit-only">Edit</button>
       <button class="primary" id="ddClose">Close</button>
     </div>
+  </div>
+</dialog>
+<dialog id="dlgImg">
+  <div class="dlg-head"><span id="imgTitle">Preview</span></div>
+  <div class="img-wrap"><img id="imgPreview" alt=""></div>
+  <div class="dlg-foot">
+    <span></span>
+    <div class="right-btns"><button class="primary" id="imgClose">Close</button></div>
   </div>
 </dialog>
 <input type="file" id="fileInput" accept=".json" style="display:none">
@@ -1425,13 +1436,10 @@ function openDetail(id){
   const openFullImg=el=>{
     const a=(t.attachments||[]).filter(x=>typeof x.data==='string'&&x.data.startsWith('data:'))[+el.dataset.openAtt];
     if(!a)return;
-    const m=a.data.match(/^data:([^;,]+);base64,(.*)$/);
-    if(!m)return;
-    const bin=atob(m[2]),u8=new Uint8Array(bin.length);
-    for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
-    const blobUrl=URL.createObjectURL(new Blob([u8],{type:m[1]}));
-    window.open(blobUrl,'_blank','noopener');
-    setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+    $('imgTitle').textContent=a.name||'Image preview';
+    $('imgPreview').src=a.data;
+    $('imgPreview').alt=a.name||'';
+    $('dlgImg').showModal();
   };
   $('ddBody').querySelectorAll('img[data-open-att]').forEach(img=>{
     img.addEventListener('click',()=>openFullImg(img));
@@ -1441,6 +1449,8 @@ function openDetail(id){
   $('dlgDetail').showModal();
 }
 $('ddClose').onclick=()=>$('dlgDetail').close();
+$('imgClose').onclick=()=>$('dlgImg').close();
+$('dlgImg').addEventListener('close',()=>{$('imgPreview').removeAttribute('src');$('imgTitle').textContent='Preview'});
 
 // ----- toolbar & menus & legend filter -----
 function closeDataMenu(){
@@ -1631,8 +1641,8 @@ $('btnExcel').onclick=()=>{
 
 // 导出只读快照: 序列化整个页面 + 注入数据, 重开后自动进入只读模式
 $('btnSnap').onclick=()=>{
-  $('dlg').close();$('dlgDetail').close();closeDataMenu();closePop();
-  attDraft=[];$('attList').innerHTML='';
+  $('dlg').close();$('dlgDetail').close();$('dlgImg').close();closeDataMenu();closePop();
+  attDraft=[];$('attList').innerHTML='';$('imgPreview').removeAttribute('src');
   $('ddBody').innerHTML='';$('ddTitle').textContent='';$('toastBox').innerHTML='';
   const data=JSON.stringify({tasks,generated:fmt(today()),cols:COLS,viewMonth:fmt(viewMonth),hideDone:$('chkDone').checked}).replace(/<\//g,'<\\/');
   const inject=`<script type="application/json" id="snapshot-data">`+data+`<`+`/script>`;
