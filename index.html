@@ -230,7 +230,8 @@ button.primary:hover{
   border:1px solid var(--border);
   border-radius:var(--radius);
   box-shadow:var(--shadow-sm);
-  overflow-x:auto;
+  overflow:auto;
+  max-height:58vh;
 }
 .left{background:var(--panel);width:max-content;min-width:100%}
 .lrow{
@@ -990,9 +991,13 @@ function sortTasks(list){
           const pb=b.status==='done'?100:(Number(b.prog)||0);
           cmp=pa-pb;
         }else if(!c.builtin&&c.type==='number'){
-          const va=(a.cv&&a.cv[c.id])??'',vb=(b.cv&&b.cv[c.id])??'';
-          const na=va===''?Infinity:+va,nb=vb===''?Infinity:+vb;
-          cmp=(!isNaN(na)&&!isNaN(nb))?na-nb:String(va).localeCompare(String(vb),undefined,{numeric:true});
+          const va=String((a.cv&&a.cv[c.id])??'').trim(),vb=String((b.cv&&b.cv[c.id])??'').trim();
+          const na=va!==''&&Number.isFinite(Number(va))?Number(va):null;
+          const nb=vb!==''&&Number.isFinite(Number(vb))?Number(vb):null;
+          if(na!==null&&nb!==null)cmp=na-nb;
+          else if(na!==null)cmp=-1;
+          else if(nb!==null)cmp=1;
+          else cmp=va.localeCompare(vb,undefined,{numeric:true});
         }else{
           cmp=colVal(c,a).localeCompare(colVal(c,b),undefined,{numeric:true});
         }
@@ -1254,6 +1259,7 @@ function setFormErr(msg,fields=[]){
   const el=$('formErr');
   el.textContent=msg||'';
   el.classList.toggle('show',!!msg);
+  if(msg)el.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function validateDates(openAdvOnStartErr){
   const rawDdl=$('fDdl').value,rawSd=$('fStartD').value;
@@ -1359,7 +1365,8 @@ $('fAtt').addEventListener('change',async e=>{
   drawAttList();
 });
 $('btnAdd').onclick=()=>openDlg(null);
-$('fCancel').onclick=()=>$('dlg').close();
+$('fCancel').onclick=()=>{$('dlg').close();attDraft=[];$('attList').innerHTML=''};
+$('dlg').addEventListener('close',()=>{attDraft=[];$('attList').innerHTML=''});
 $('fSave').onclick=()=>{
   const dates=validateDates(true);
   if(!dates)return;
@@ -1406,15 +1413,30 @@ function openDetail(id){
   html+=sec(esc(L('content')),txt(t.content||t.note||''));
   html+=sec('Deploy plan',txt(t.deploy||''));
   html+=sec('Backout plan',txt(t.backout||''));
-  const attItems=(t.attachments||[]).filter(a=>typeof a.data==='string'&&a.data.startsWith('data:')).map(a=>{
+  const attItems=(t.attachments||[]).filter(a=>typeof a.data==='string'&&a.data.startsWith('data:')).map((a,i)=>{
     const url=esc(a.data);
-    if((a.type||'').startsWith('image/'))return `<div class="dd-att"><a href="${url}" target="_blank" rel="noopener" title="Open full image"><img src="${url}" alt="${esc(a.name)}"></a><a href="${url}" download="${esc(a.name)}">${esc(a.name)}</a></div>`;
+    if((a.type||'').startsWith('image/'))return `<div class="dd-att"><img src="${url}" alt="${esc(a.name)}" data-open-att="${i}" title="Click to view full size" tabindex="0" role="button"><a href="${url}" download="${esc(a.name)}">${esc(a.name)}</a></div>`;
     return `<div class="dd-att"><a href="${url}" download="${esc(a.name)}">📎 ${esc(a.name)}</a></div>`;
   }).join('');
   html+=sec('Attachments ('+(t.attachments||[]).length+')',attItems?`<div class="dd-atts">${attItems}</div>`:'');
   if(!t.content&&!t.deploy&&!t.backout&&!(t.attachments||[]).length)
     html+=`<div style="color:var(--muted);font-size:12px">No details yet — click Edit and open Advanced to add description, plans or attachments.</div>`;
   $('ddBody').innerHTML=html;
+  const openFullImg=el=>{
+    const a=(t.attachments||[]).filter(x=>typeof x.data==='string'&&x.data.startsWith('data:'))[+el.dataset.openAtt];
+    if(!a)return;
+    const m=a.data.match(/^data:([^;,]+);base64,(.*)$/);
+    if(!m)return;
+    const bin=atob(m[2]),u8=new Uint8Array(bin.length);
+    for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+    const blobUrl=URL.createObjectURL(new Blob([u8],{type:m[1]}));
+    window.open(blobUrl,'_blank','noopener');
+    setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+  };
+  $('ddBody').querySelectorAll('img[data-open-att]').forEach(img=>{
+    img.addEventListener('click',()=>openFullImg(img));
+    img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFullImg(img)}});
+  });
   $('ddEdit').onclick=()=>{$('dlgDetail').close();openDlg(id)};
   $('dlgDetail').showModal();
 }
@@ -1460,7 +1482,11 @@ $('btnPrev').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.g
 $('btnNext').onclick=()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);saveView();render()};
 $('btnToday').onclick=()=>{viewMonth=new Date(today().getFullYear(),today().getMonth(),1);saveView();render()};
 $('selAssignee').onchange=render;
-$('chkDone').onchange=()=>{localStorage.setItem('gantt-hide-done',$('chkDone').checked?'1':'0');render()};
+$('chkDone').onchange=()=>{
+  if($('chkDone').checked&&legendFilter==='done')legendFilter=null;
+  localStorage.setItem('gantt-hide-done',$('chkDone').checked?'1':'0');
+  render();
+};
 $('chkDone').checked=window.__snapHideDone!==undefined?window.__snapHideDone:localStorage.getItem('gantt-hide-done')!=='0';
 
 // dark mode
@@ -1606,6 +1632,7 @@ $('btnExcel').onclick=()=>{
 // 导出只读快照: 序列化整个页面 + 注入数据, 重开后自动进入只读模式
 $('btnSnap').onclick=()=>{
   $('dlg').close();$('dlgDetail').close();closeDataMenu();closePop();
+  attDraft=[];$('attList').innerHTML='';
   $('ddBody').innerHTML='';$('ddTitle').textContent='';$('toastBox').innerHTML='';
   const data=JSON.stringify({tasks,generated:fmt(today()),cols:COLS,viewMonth:fmt(viewMonth),hideDone:$('chkDone').checked}).replace(/<\//g,'<\\/');
   const inject=`<script type="application/json" id="snapshot-data">`+data+`<`+`/script>`;
