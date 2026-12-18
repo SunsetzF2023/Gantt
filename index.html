@@ -42,6 +42,16 @@
   --shadow:0 8px 28px rgba(15,23,42,.10);
   --shadow-lg:0 20px 50px rgba(15,23,42,.16);
   --ease:cubic-bezier(.22,1,.36,1);
+  --sb-track:transparent;
+  --sb-thumb:rgba(100,116,139,.34);
+  --sb-thumb-hover:rgba(100,116,139,.56);
+  color-scheme:light;
+}
+html.dark,body.dark{
+  color-scheme:dark;
+  --sb-track:rgba(255,255,255,.02);
+  --sb-thumb:rgba(148,163,184,.28);
+  --sb-thumb-hover:rgba(148,163,184,.48);
 }
 body.dark{
   --border:rgba(255,255,255,.10);
@@ -94,6 +104,21 @@ body{
   box-shadow:0 0 0 4px var(--focus-ring);
 }
 button,select,input,textarea{font:inherit;color:inherit}
+
+/* ---- scrollbars ---- */
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--sb-track)}
+::-webkit-scrollbar-thumb{
+  background:var(--sb-thumb);
+  border-radius:999px;
+  border:2px solid transparent;
+  background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
 
 /* ---- header & grouped toolbar ---- */
 header{
@@ -1581,13 +1606,17 @@ $('chkDone').onchange=()=>{
 $('chkDone').checked=window.__snapHideDone!==undefined?window.__snapHideDone:localStorage.getItem('gantt-hide-done')!=='0';
 
 // dark mode
-if(localStorage.getItem('gantt-dark')==='1')document.body.classList.add('dark');
+function syncDark(on){
+  document.documentElement.classList.toggle('dark',on);
+  document.body.classList.toggle('dark',on);
+  $('btnDark').textContent=on?'Light mode':'Dark mode';
+}
+syncDark(localStorage.getItem('gantt-dark')==='1');
 $('btnDark').onclick=()=>{
-  document.body.classList.toggle('dark');
-  localStorage.setItem('gantt-dark',document.body.classList.contains('dark')?'1':'0');
-  $('btnDark').textContent=document.body.classList.contains('dark')?'Light mode':'Dark mode';
+  const on=!document.body.classList.contains('dark');
+  syncDark(on);
+  localStorage.setItem('gantt-dark',on?'1':'0');
 };
-$('btnDark').textContent=document.body.classList.contains('dark')?'Light mode':'Dark mode';
 
 function download(name,content,type){
   const a=document.createElement('a');
