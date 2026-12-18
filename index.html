@@ -742,6 +742,7 @@ footer{
       <option value="paused">Paused</option>
       <option value="done">Done</option>
     </select>
+    <label data-col="remarks">Remarks</label><textarea id="fRemarks" rows="2" placeholder="Current progress, waiting on..."></textarea>
     <div id="cfields"></div>
     <button type="button" id="advToggle">Advanced ▾</button>
     <div id="advFields">
@@ -820,10 +821,10 @@ const $=s=>document.getElementById(s);
 const PALETTE=['#0969da','#8250df','#1a7f37','#bf8700','#cf222e','#0e7c86','#d4a017','#57606a'];
 const ST_COLOR={todo:'#57606a',doing:'#0969da',paused:'#bf8700',done:'#1a7f37'};
 
-const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',tags:'Tags',start:'Start'};
-const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',tags:'标签',start:'开始日期'};
-const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,tags:130,start:96};
-const defaultCols=()=>['name','tags','content','who','ddl','status','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
+const EN_LABELS={name:'Task',content:'Content',who:'Assigned By',ddl:'Deadline',status:'Status',remarks:'Remarks',tags:'Tags',start:'Start'};
+const CN_LABELS={name:'任务',content:'任务内容',who:'指派人',ddl:'截止时间',status:'状态',remarks:'备注',tags:'标签',start:'开始日期'};
+const BUILTIN_W={name:200,content:220,who:110,ddl:108,status:128,remarks:220,tags:130,start:96};
+const defaultCols=()=>['name','tags','content','who','ddl','status','remarks','start'].map(id=>({id,label:EN_LABELS[id],builtin:true,visible:id!=='start',w:BUILTIN_W[id]}));
 let COLS=defaultCols();
 const colById=id=>COLS.find(c=>c.id===id);
 const L=id=>(colById(id)||{label:EN_LABELS[id]||id}).label;
@@ -879,9 +880,9 @@ viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth(),1);
 function sample(){
   const t=today(),d=o=>fmt(addDays(t,o));
   return [
-    {id:1,name:'Q3 data report',who:'Alex Wong',ddl:d(6),status:'doing',prog:60,content:'Needs finance input'},
-    {id:2,name:'Client demo prep',who:'Jing Chen',ddl:d(4),status:'todo',prog:0,content:''},
-    {id:3,name:'Fix prod bug #4821',who:'Yang Liu',ddl:d(2),status:'doing',prog:30,content:'High priority'},
+    {id:1,name:'Q3 data report',who:'Alex Wong',ddl:d(6),status:'doing',prog:60,content:'Needs finance input',remarks:'Waiting for Q3 revenue numbers from finance'},
+    {id:2,name:'Client demo prep',who:'Jing Chen',ddl:d(4),status:'todo',prog:0,content:'',remarks:''},
+    {id:3,name:'Fix prod bug #4821',who:'Yang Liu',ddl:d(2),status:'doing',prog:30,content:'High priority',remarks:'Reproduced locally, testing patch'},
     {id:4,name:'Code review + docs',who:'Jing Chen',ddl:d(9),status:'todo',prog:0,content:''},
     {id:5,name:'Onboarding material',who:'Alex Wong',ddl:d(12),status:'todo',prog:0,content:''},
   ];
@@ -1004,6 +1005,7 @@ function cellHTML(c,t,vc){
       return `<div class="cell ctr ${ov?'over':''}" ${w}>${t.ddl?fmtShort(parseISO(t.ddl)):'—'}${ov?'<span class="over-badge">!</span>':''}</div>`;
     }
     case 'status':return `<div class="cell ctr" ${w}><select class="stsel st-${t.status}" data-sid="${t.id}" ${SNAPSHOT?'disabled':''}>${STATUS_OPTS.map(([v,n])=>`<option value="${v}" ${t.status===v?'selected':''}>${n}</option>`).join('')}</select></div>`;
+    case 'remarks':{const s=t.remarks||'';return `<div class="cell muted" ${w} title="${esc(s)}"><span class="cell-txt">${esc(s)}</span></div>`}
     case 'prog':{
       const pct=t.status==='done'?100:Math.max(0,Math.min(100,Number(t.prog)||0));
       return `<div class="cell ctr" ${w}><span class="prog-wrap"><span class="prog-bar ${t.status==='done'?'done':''}"><i style="width:${pct}%"></i></span><span>${t.status==='done'?'✓':pct+'%'}</span></span></div>`;
@@ -1027,6 +1029,7 @@ function colVal(c,t){
     case 'who':return t.who;
     case 'ddl':return t.ddl||'';
     case 'status':return STATUS_NAME[t.status]||t.status;
+    case 'remarks':return t.remarks||'';
     case 'prog':return String(t.prog);
     case 'tags':return (t.tags||[]).join(', ');
     case 'start':return t.start||'';
@@ -1146,7 +1149,7 @@ function render(){
     dayTasks.slice(0,MAXC).forEach(t=>{
       const ov=isOverdue(t),pl=planLabel(t),ps=planShort(t),ac=(t.attachments||[]).length,as=attSummary(t);
       const dateLine=t.start?`${L('start')} → ${L('ddl')}: ${t.start} → ${t.ddl}`:`${L('ddl')}: ${t.ddl}`;
-      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,as,t.content||''].filter(Boolean).map(esc).join('&#10;');
+      const tip=[t.name,`${L('who')}: ${t.who}`,dateLine,ov?'Status: OVERDUE':'',pl,as,t.content||'',t.remarks?`${L('remarks')}: ${t.remarks}`:''].filter(Boolean).map(esc).join('&#10;');
       const chipPlan=ps?(ps==='D/B'?'D/B':ps[0]):'';
       chips+=`<div class="chip ${t.status} ${ov?'overdue':''}" data-id="${t.id}" title="${tip}"><span class="chip-t">${esc(t.name)}</span>${ov?'<span class="chip-ico ov-ic" title="Overdue">!</span>':''}${chipPlan?`<span class="chip-ico" title="${esc(pl)}">${chipPlan}</span>`:''}${ac?`<span class="chip-ico" title="${esc(as)}">${ATT_SVG}${ac}</span>`:''}</div>`;
     });
@@ -1353,11 +1356,12 @@ function validateDates(openAdvOnStartErr){
 }
 function openDlg(id,presetDdl){
   editId=id;
-  const t=id?tasks.find(x=>x.id===id):{name:'',who:'',ddl:presetDdl||fmt(addDays(today(),7)),status:'todo',prog:0,content:''};
+  const t=id?tasks.find(x=>x.id===id):{name:'',who:'',ddl:presetDdl||fmt(addDays(today(),7)),status:'todo',prog:0,content:'',remarks:''};
   $('dlgTitle').textContent=id?'Edit Task':'New Task';
   $('fDel').style.visibility=id?'visible':'hidden';
   $('fName').value=t.name;$('fContent').value=t.content||t.note||'';$('fWho').value=t.who;
   $('fDdl').value=t.ddl||'';$('fStatus').value=t.status;
+  $('fRemarks').value=t.remarks||'';
   $('fStartD').value=t.start||'';$('fTags').value=(t.tags||[]).join(', ');
   $('fDeploy').value=t.deploy||'';$('fBackout').value=t.backout||'';
   setFormErr('');
@@ -1445,6 +1449,7 @@ $('fSave').onclick=()=>{
   const t={
     name:$('fName').value.trim()||'Untitled task',who:$('fWho').value.trim()||'Unassigned',
     ddl,status:$('fStatus').value,
+    remarks:$('fRemarks').value.trim(),
     prog:old?old.prog||0:0,content:$('fContent').value.trim(),
     start:sd,
     tags:$('fTags').value.split(',').map(x=>x.trim()).filter(Boolean),
@@ -1480,6 +1485,7 @@ function openDetail(id){
     ${COLS.filter(c=>!c.builtin&&(t.cv&&t.cv[c.id])).map(c=>`<div><span>${esc(c.label)}:</span> ${esc(t.cv[c.id])}</div>`).join('')}
   </div>`;
   html+=sec(esc(L('content')),txt(t.content||t.note||''));
+  html+=sec(esc(L('remarks')),t.remarks?txt(t.remarks):'');
   html+=sec('Deploy plan',txt(t.deploy||''));
   html+=sec('Backout plan',txt(t.backout||''));
   const attItems=(t.attachments||[]).filter(a=>typeof a.data==='string'&&a.data.startsWith('data:')).map((a,i)=>{
@@ -1488,7 +1494,7 @@ function openDetail(id){
     return `<div class="dd-att"><a href="${url}" download="${esc(a.name)}">📎 ${esc(a.name)}</a></div>`;
   }).join('');
   html+=sec('Attachments ('+(t.attachments||[]).length+')',attItems?`<div class="dd-atts">${attItems}</div>`:'');
-  if(!t.content&&!t.deploy&&!t.backout&&!(t.attachments||[]).length)
+  if(!t.content&&!t.remarks&&!t.deploy&&!t.backout&&!(t.attachments||[]).length)
     html+=`<div style="color:var(--muted);font-size:12px">No details yet — click Edit and open Advanced to add description, plans or attachments.</div>`;
   $('ddBody').innerHTML=html;
   const openFullImg=el=>{
@@ -1667,6 +1673,7 @@ $('btnExcel').onclick=()=>{
       case 'who':return {s:S.ctr,t:t.who};
       case 'ddl':return {s:S.ctr,t:t.ddl||''};
       case 'status':return {s:S.ctr,t:STATUS_NAME[t.status]||t.status};
+      case 'remarks':return {s:S.txt,t:t.remarks||''};
       case 'prog':return {s:S.pct,n:t.prog/100};
     }
     const v=(t.cv&&t.cv[c.id])??'';
